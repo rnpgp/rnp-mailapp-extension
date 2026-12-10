@@ -80,11 +80,12 @@ See [Keyservers](keyserver.md) for the full picture.
 
 ## Cryptography (via librnp)
 
-- OpenPGP implementation: librnp 0.18.1+ (RFC 4880), with the Botan 3
+- OpenPGP implementation: librnp 0.19.0+ (RFC 9580 crypto-refresh by
+  default, RFC 4880 for legacy messages), with the Botan 3
   cryptographic backend.
 - Asymmetric algorithms exposed in the UI: Ed25519 (default), RSA-3072,
   ECDSA / ECDH on NIST P-256, and post-quantum hybrids (ML-DSA-65+ED25519
-  signing + ML-KEM-768+X25519 encryption; SLH-DSA-SHA2 conservative
+  signing + ML-KEM-768+X25519 encryption; SLH-DSA-SHAKE-128s conservative
   signing). See [Post-quantum cryptography](post-quantum.md).
 - librnp supports further algorithms (larger RSA, DSA, ElGamal) through
   its key-generation JSON; the app surfaces the most interoperable choices.

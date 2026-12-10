@@ -21,7 +21,17 @@ let package = Package(
         // swift-librnp exposes MailSecurityEngine, Librnp, KeyringStore.
         // The CLI shares the same engine as the GUI app — one source
         // of truth for OpenPGP behavior.
-        .package(url: "https://github.com/rnpgp/swift-librnp.git", from: "0.3.0"),
+        //
+        // Pinned to branch `main` rather than a release tag because the
+        // v0.4.0 tag predates the binaryTarget checksum update: its
+        // manifest still points at the v0.1.0 framework asset, which
+        // was built from librnp 0.18.1. The v0.4.0 release asset
+        // (librnp 0.19.0-rc.1) is only referenced by the manifest on
+        // main (rnpgp/swift-librnp commit a76bf05). Package.resolved
+        // pins the exact resolved revision, so builds stay
+        // reproducible. Return to a `from:` version pin once a
+        // swift-librnp tag carries the 0.19.0 asset reference.
+        .package(url: "https://github.com/rnpgp/swift-librnp.git", branch: "main"),
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.3.0"),
     ],
     targets: [

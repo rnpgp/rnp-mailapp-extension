@@ -35,7 +35,9 @@ open-source projects:
   Ed25519 (RFC 8032), ElGamal
 - **Hashing**: SHA-1, SHA-2 family (FIPS 180)
 - **Post-quantum**: ML-KEM-768 (FIPS 203), ML-DSA-65 (FIPS 204),
-  SLH-DSA-SHA2 (FIPS 205) — all NIST post-quantum standards
+  SLH-DSA-SHAKE (FIPS 205) — all NIST post-quantum standards
+- **Key derivation**: Argon2 (RFC 9106) for secret-key protection,
+  iterated SHA-1/SHA-2 (RFC 9580 S2K)
 - **OpenPGP protocol**: RFC 9580 (formerly RFC 4880)
 
 All cryptography is provided by **librnp** (https://github.com/rnpgp/rnp),

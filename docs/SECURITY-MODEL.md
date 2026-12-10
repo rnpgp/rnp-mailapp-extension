@@ -102,7 +102,7 @@ RNP addresses this through librnp's hybrid PQ support:
   Encryption → Post-quantum. Larger keys; interop with all modern
   clients.
 - **Conservative signing (opt-in keygen).** Users who distrust lattice-
-  based crypto can generate `SLH-DSA-SHA2` keys. Very large signatures
+  based crypto can generate `SLH-DSA-SHAKE-128s` keys. Very large signatures
   (~50 KB); use sparingly.
 
 PQ algorithms are newer than classical ones and may receive more CVEs

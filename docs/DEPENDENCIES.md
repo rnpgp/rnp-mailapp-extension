@@ -8,14 +8,14 @@ The macOS app bundles a self-contained `RNPFramework.xcframework` built by [`scr
 
 | Component | Version / Ref | SHA-256 (tarball) | License | Source |
 |---|---|---|---|---|
-| rnp | `v0.18.1` | `8133cb825e6672725b33f93b8f4185d702b7444c58240f00d9f3dc886f5b0aae` | BSD-2-Clause | https://github.com/rnpgp/rnp |
+| rnp | `v0.19.0-rc.1` | `93502c869c2517923c4c599e9c565c54415265cd53e84ec0e179147445b49446` | BSD-2-Clause | https://github.com/rnpgp/rnp |
 | Botan | `3.10.0` | `28a98475e05dc2052654397207b4a78e36e6309b662f7f2888feb78cc948cea6` | BSD-2-Clause | https://github.com/randombit/botan |
 | json-c | `json-c-0.18-20240915` | `3112c1f25d39eca661fe3fc663431e130cc6e2f900c081738317fba49d29e298` | MIT | https://github.com/json-c/json-c |
 | sexpp | `c641a2f36520bab783657a58650d9fda548b9dec` | N/A (git submodule) | BSD-2-Clause | https://github.com/rnpgp/sexpp |
 
 The pinned hashes are stored in:
 
-- `scripts/rnp-v0.18.1.sha256`
+- `scripts/rnp-v0.19.0-rc.1.sha256`
 - `scripts/Botan-3.10.0.sha256`
 - `scripts/json-c-0.18-20240915.sha256`
 
@@ -31,12 +31,30 @@ The pinned hashes are stored in:
 
 ## Swift Package Manager Dependencies
 
-The SwiftPM package at the root of the repository currently has **no external package dependencies**. All library targets (`Rnp`, `MailSecurityEngine`, `KeyLifecycle`, `KeyServerClient`, `TrustStore`, `RnpMailUI`) depend only on:
+The app (`MailApp/RnpMail.xcodeproj`) and the `rnp-cli` package consume
+[`swift-librnp`](https://github.com/rnpgp/swift-librnp) as a remote Swift
+package. `swift-librnp` in turn loads the prebuilt `RNPFramework.xcframework`
+through a `binaryTarget` release asset, so the librnp version the app ships is
+the one the `swift-librnp` release was built from:
 
-- Swift stdlib and Foundation.
-- The `CRnp` system-library target, which resolves `librnp` via `pkg-config`.
+| Consumer | Package reference | Resolved pin |
+|---|---|---|
+| `MailApp/RnpMail.xcodeproj` | `swift-librnp`, branch `main` | `Package.resolved` in `MailApp/RnpMail.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/` |
+| `rnp-cli/Package.swift` | `swift-librnp`, branch `main` | `rnp-cli/Package.resolved` |
 
-If a future change adds an SPM dependency, it must:
+Both consumers also reference [Sparkle](https://github.com/sparkle-project/Sparkle)
+(container app updates) and, in `rnp-cli`, [swift-argument-parser](https://github.com/apple/swift-argument-parser).
+
+The `swift-librnp` branch reference (rather than a release tag) is deliberate:
+the v0.4.0 tag predates the `binaryTarget` checksum update in the upstream
+manifest, so tag-based resolution would fetch the v0.1.0 asset, which was built
+from librnp 0.18.1. The manifest on `main` points the binary target at the
+v0.4.0 release asset, built from librnp `v0.19.0-rc.1` (rnpgp/swift-librnp
+commits 020451d..a76bf05). The exact resolved revision is pinned by the checked-in
+`Package.resolved` files, so builds are reproducible. Return both consumers to a
+`from:` version pin once a swift-librnp tag carries the 0.19.0 asset reference.
+
+Any new SPM dependency must:
 
 - Pin an exact version or commit using `.exact(...)` or `.revision(...)` in `Package.swift`.
 - Be reviewed by a CODEOWNER of the target that consumes it.
@@ -72,5 +90,5 @@ All vendored components are Open Source. License texts and source URLs are summa
 
 ## Unsupported Configurations
 
-- Using a system `librnp` older than `0.18.1` is unsupported and blocked by documentation. CI tests against `v0.18.1` and the rnp `main` branch.
+- Using a system `librnp` older than `0.18.1` is unsupported and blocked by documentation. CI tests against `v0.19.0-rc.1` and the rnp `main` branch.
 - Replacing `RNPFramework.xcframework` with a locally built framework without updating `Vendor/SOURCES.md` and the SHA-256 files is allowed for local development only; release builds must use the pinned sources.
