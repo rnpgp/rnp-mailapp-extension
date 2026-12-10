@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  RNP_REF: v0.18.1
+  RNP_REF: v0.19.0-rc.1
 
 jobs:
   prepare:

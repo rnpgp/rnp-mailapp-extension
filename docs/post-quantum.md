@@ -22,7 +22,9 @@ any other application of public-key crypto**.
 
 ## What librnp supports
 
-librnp exposes (verified against the vendored `Sources/CRnp/rnp/rnp.h`):
+librnp exposes (verified against the `rnp.h` header vendored in
+[swift-librnp](https://github.com/rnpgp/swift-librnp), built from librnp
+`v0.19.0-rc.1`):
 
 **Hybrid KEM (encryption).** Classical + ML-KEM (FIPS 203):
 
@@ -30,10 +32,10 @@ librnp exposes (verified against the vendored `Sources/CRnp/rnp/rnp.h`):
 |---|---|
 | `ML-KEM-768+X25519` | Recommended default; same hybrid TLS uses. |
 | `ML-KEM-1024+X448` | Higher security level; larger keys. |
-| `ML-KEM-768+ECDH-P256` | FIPS 203 + NIST P-256. |
-| `ML-KEM-1024+ECDH-P384` | Higher security level with P-384. |
-| `ML-KEM-768+ECDH-BP256` | Brainpool variant. |
-| `ML-KEM-1024+ECDH-BP384` | Brainpool variant. |
+| `ML-KEM-768+ECDH-P384` | FIPS 203 + NIST P-384. |
+| `ML-KEM-1024+ECDH-P521` | Higher security level with P-521. |
+| `ML-KEM-768+ECDH-BP384` | Brainpool variant. |
+| `ML-KEM-1024+ECDH-BP512` | Brainpool variant. |
 
 **Hybrid signing.** Classical + ML-DSA (FIPS 204):
 
@@ -41,17 +43,27 @@ librnp exposes (verified against the vendored `Sources/CRnp/rnp/rnp.h`):
 |---|---|
 | `ML-DSA-65+ED25519` | Recommended default. |
 | `ML-DSA-87+ED448` | Higher security level. |
-| `ML-DSA-65+ECDSA-P256` | FIPS 204 + NIST P-256. |
-| `ML-DSA-87+ECDSA-P384` | Higher security level. |
-| `ML-DSA-65+ECDSA-BP256` | Brainpool variant. |
-| `ML-DSA-87+ECDSA-BP384` | Brainpool variant. |
+| `ML-DSA-65+ECDSA-P384` | FIPS 204 + NIST P-384. |
+| `ML-DSA-87+ECDSA-P521` | Higher security level. |
+| `ML-DSA-65+ECDSA-BP384` | Brainpool variant. |
+| `ML-DSA-87+ECDSA-BP512` | Brainpool variant. |
 
 **Conservative PQ signing (hash-based, no lattice).** SLH-DSA:
 
 | Algorithm | Notes |
 |---|---|
-| `SLH-DSA-SHA2` | Sphincs+ with SHA-2. Very large signatures (~50 KB). |
-| `SLH-DSA-SHAKE` | Sphincs+ with SHAKE. |
+| `SLH-DSA-SHAKE-128f` | Sphincs+ with SHAKE, fast variant. Very large signatures (~50 KB). |
+| `SLH-DSA-SHAKE-128s` | Sphincs+ with SHAKE, small variant. Recommended conservative default. |
+| `SLH-DSA-SHAKE-256s` | Sphincs+ with SHAKE, NIST level 5. |
+
+With librnp 0.19.0 the post-quantum composites follow RFC 9980 and the
+current IETF drafts. The NIST-curve and Brainpool composites moved up one
+security level compared to librnp 0.18.1 (P-256 → P-384 and BP256 → BP384
+and so on), the SLH-DSA SHA-2 parameter sets are gone in favor of the
+three SHAKE sets above, and the algorithm code points changed from the
+experimental values librnp 0.18.x wrote (105–119) to the assigned values
+(30–44). See [Migrating keys from librnp 0.18.x](#migrating-keys-from-librnp-018x)
+below.
 
 Notably **librnp does not expose a PQ-only KEM** — only classical+PQ
 hybrids. This is by design: the hybrid provides classical-OR-PQ
@@ -71,7 +83,7 @@ Three levels (in Settings → Encryption):
   `ML-KEM-768+X25519` for encryption. Larger keys, slightly slower,
   maximum long-term confidentiality.
 
-- **Conservative.** New primary uses `SLH-DSA-SHA2` (hash-based;
+- **Conservative.** New primary uses `SLH-DSA-SHAKE-128s` (hash-based;
   hedging against lattice breaks). Encryption subkeys stay classical
   because librnp does not expose a PQ-only KEM. Signatures are
   PQ-secure; messages to you fall back to classical encryption.
@@ -110,6 +122,39 @@ The key-transition wizard ([Key lifecycle](key-lifecycle.md)) handles
 algorithm changes. A user with an Ed25519 key can run the wizard to
 generate a new `ML-DSA-65+ED25519 + ML-KEM-768+X25519` key, sign it
 with the old key (transition certification), and notify contacts.
+
+## Migrating keys from librnp 0.18.x
+
+Every post-quantum key that earlier versions of the app generated was
+written by librnp 0.18.1 with experimental algorithm code points
+(105–119). librnp 0.19.0 reads the assigned RFC 9980 code points
+(30–44) and has no mapping for the old values, so **all post-quantum
+keys generated before the 0.19.0 update must be generated again**.
+Classical keys (Ed25519, RSA, ECDSA) are not affected.
+
+What this means in practice:
+
+- A post-quantum secret key from a pre-0.19.0 version can no longer be
+  used for signing or decryption; the engine reports the key as
+  unreadable. Generate a replacement key (Settings → Generate key) and
+  publish it to your correspondents and to keyservers.
+- Messages that were encrypted to a pre-0.19.0 post-quantum key cannot
+  be decrypted anymore, even with the old secret key exported and
+  re-imported. Keep a backup of the old keyring if you need an offline
+  recovery path with an older app version.
+
+Recognizing old post-quantum keys in the keyring and guiding the user
+through regeneration inside the app is tracked in
+[rnpgp/rnp-mailapp-extension#209](https://github.com/rnpgp/rnp-mailapp-extension/issues/209).
+
+A second, unrelated incompatibility concerns version 6 signatures over
+documents: librnp 0.18.x did not feed the signature salt into the hash
+before the signed data, as RFC 9580 section 5.2.4 requires. Version 6
+signatures over mail that an older app version made therefore fail
+verification after the update, and vice versa. Version 6 keys and their
+self-signatures remain valid. Only mail signed with a version 6 key by
+a pre-0.19.0 app version is affected; classical (v4) signatures verify
+across both versions.
 
 ## See also
 

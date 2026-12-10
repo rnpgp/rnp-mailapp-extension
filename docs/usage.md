@@ -258,7 +258,7 @@ In **Settings → Encryption → Post-quantum** you can pick:
 - **Classical** (default; Ed25519, RSA, ECDSA)
 - **Hybrid PQ** (ML-DSA-65+ED25519 + ML-KEM-768+X25519; recommended for
   long-term confidentiality)
-- **Conservative** (SLH-DSA-SHA2; very large signatures)
+- **Conservative** (SLH-DSA-SHAKE-128s; very large signatures)
 
 ## Reply defaults
 

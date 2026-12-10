@@ -10,7 +10,7 @@
 #   ASC_ISSUER_ID          App Store Connect Issuer ID
 #   BUILD_NUMBER           CI run number to set as CURRENT_PROJECT_VERSION
 #   TAG                    Git tag (e.g. v1.2.3) to validate against MARKETING_VERSION
-#   RNP_REF                rnp version to vendor (default: v0.18.1)
+#   RNP_REF                rnp version to vendor (default: v0.19.0-rc.1)
 #   SKIP_UPLOAD            If set, build and export but do not upload
 #   UPLOAD_ONLY            If set, upload a previously exported archive without rebuilding
 
@@ -40,7 +40,7 @@ ASC_API_KEY_P8="${ASC_API_KEY_P8:-}"
 ASC_API_KEY_ID="${ASC_API_KEY_ID:-}"
 ASC_ISSUER_ID="${ASC_ISSUER_ID:-}"
 TAG="${TAG:-${GITHUB_REF_NAME:-}}"
-RNP_REF="${RNP_REF:-v0.18.1}"
+RNP_REF="${RNP_REF:-v0.19.0-rc.1}"
 SKIP_UPLOAD="${SKIP_UPLOAD:-}"
 UPLOAD_ONLY="${UPLOAD_ONLY:-}"
 

@@ -43,7 +43,7 @@ Controls the algorithm family RNP uses when generating new keys.
 - **Classical (default).** Ed25519, RSA-3072, or ECDSA P-256.
 - **Hybrid PQ.** ML-DSA-65+ED25519 signing + ML-KEM-768+X25519
   encryption. Larger keys; maximum long-term confidentiality.
-- **Conservative.** SLH-DSA-SHA2 (hash-based) signing with classical
+- **Conservative.** SLH-DSA-SHAKE-128s (hash-based) signing with classical
   ECDH-Curve25519 encryption. Very large signatures.
 
 This setting affects only new-key generation. Encryption to existing
