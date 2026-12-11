@@ -89,6 +89,13 @@ automatically when a recipient advertises a hybrid-capable key.
 Generating your own hybrid key is opt-in — see
 [Post-quantum cryptography](post-quantum.md).
 
+New keys are generated as version 6 keys per RFC 9580 where the
+backend allows it. Note that keys.openpgp.org currently rejects
+version 6 keys ("OpenPGP v6 (RFC 9580) is not yet supported"), so
+publishing a freshly generated key to that keyserver may fail until
+it adds support; sharing the key directly or over Web Key Directory
+with v6-aware clients works.
+
 ### Can one key cover multiple email addresses?
 
 Yes. A primary key can carry multiple user IDs (UIDs), so you can use one

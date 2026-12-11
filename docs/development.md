@@ -142,14 +142,14 @@ Two channels, both from tags (`v$MARKETING_VERSION`, checked against
 
 The vendored `RNPFramework.xcframework` embedded in both targets is built by
 `scripts/build-rnp-framework.sh` from pinned, hash-verified sources (librnp
-0.18.1, Botan 3.10.0, json-c 0.18). Update procedure and CVE response are in
+v0.19.0-rc.1, Botan 3.10.0, json-c 0.18). Update procedure and CVE response are in
 [Dependency policy](DEPENDENCIES.md).
 
 ## CI overview
 
 | Workflow | Purpose |
 |---|---|
-| `test.yml` | `swift test` against librnp v0.18.1 and librnp from the rnp default branch (macOS). |
+| `test.yml` | `swift test` against librnp v0.19.0-rc.1 and librnp from the rnp default branch (macOS). |
 | `release-direct.yml` | Tag-triggered notarized DMG release. |
 | `release-appstore.yml` | App Store upload after a successful direct release. |
 | `release-dry-run.yml` | Rehearses the release pipeline without publishing. |

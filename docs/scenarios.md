@@ -221,7 +221,7 @@ Three settings (Settings → Encryption → Post-quantum):
   subkey — that happens automatically.
 - **Hybrid**: ML-DSA-65+ED25519 signing + ML-KEM-768+X25519 encryption.
   Larger keys; maximum long-term confidentiality.
-- **Conservative**: SLH-DSA-SHA2 (hash-based) signing + classical
+- **Conservative**: SLH-DSA-SHAKE-128s (hash-based) signing + classical
   ECDH-Curve25519 encryption. For users who distrust lattice-based
   cryptography.
 

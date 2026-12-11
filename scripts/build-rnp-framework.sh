@@ -2,7 +2,7 @@
 # scripts/build-rnp-framework.sh
 set -euo pipefail
 
-RNP_REF="${RNP_REF:-v0.18.1}"
+RNP_REF="${RNP_REF:-v0.19.0-rc.1}"
 BOTAN_VERSION="${BOTAN_VERSION:-3.10.0}"
 JSONC_TAG="${JSONC_TAG:-json-c-0.18-20240915}"
 SEXPP_REF="${SEXPP_REF:-c641a2f36520bab783657a58650d9fda548b9dec}"
